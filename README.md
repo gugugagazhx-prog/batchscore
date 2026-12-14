@@ -1,6 +1,18 @@
 # BatchScore
 
-Combine independent Monte Carlo batches without mistaking small and large batches for equally weighted observations. Standard-library Python only; no network, service, or subscription.
+**Merge independent Monte Carlo batches by history count, not by batch count.**
+
+When simulation jobs finish with unequal numbers of histories, a simple average of their rates can give the wrong answer. BatchScore computes the pooled score per history, checks for duplicate batch IDs, and exports a traceable report from a six-column CSV. No dependencies beyond Python 3.10+.
+
+| Batch | Histories | Score total | Score per history |
+| --- | ---: | ---: | ---: |
+| run-01 | 100 | 0 | 0.00 |
+| run-02 | 900 | 180 | 0.20 |
+| **Combined** | **1,000** | **180** | **0.18** |
+
+Averaging the two rates gives **0.10**; pooling the totals and histories gives **0.18**.
+
+[中文说明](README.zh-CN.md) · [Example data](examples/batches.csv) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE)
 
 ## Quick start
 
@@ -12,7 +24,7 @@ python batchscore.py examples/batches.csv --format json
 python -m unittest discover -s tests -v
 ```
 
-The example is synthetic. Its baseline has 180 events / 1,000 histories = 0.18 per history. An unweighted average of the two batch rates gives 0.10 instead. A zero total is a valid observation; a missing total is not.
+The example uses synthetic data. A zero total is a valid observation; a missing total is not.
 
 ## Input contract
 
@@ -22,4 +34,4 @@ For TOPAS 3.7, extract the documented [Sum and Histories](https://topas.readthed
 
 JSON records the input SHA-256, batch IDs, and tool version. It cannot independently verify that inputs represent separate runs. Neither output evaluates model correctness or whether a simulation converged.
 
-[中文说明](README.zh-CN.md) · [Contributing](CONTRIBUTING.md)
+If BatchScore helped you merge simulation results, consider starring the repository. Reproducible bug reports and small examples are welcome.
